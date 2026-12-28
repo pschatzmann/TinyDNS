@@ -3,12 +3,15 @@
 #include <Client.h>
 #include <IPAddress.h>
 #include <TinyDNS.h>
+#include <Udp.h>
 
 #include "data/test_store.h"
 
 #include <algorithm>
 #include <cstdio>
 #include <cstring>
+#include <deque>
+#include <functional>
 #include <string>
 #include <vector>
 
@@ -777,6 +780,205 @@ TEST(server_sinkholes_names_from_store) {
   CHECK(server.blockedCount() == 1);
   CHECK(replyAnswers(peer.out) == 1);
   CHECK(peer.out[peer.out.size() - 4] == 0);  // sinkhole 0.0.0.0
+}
+
+// ---------------------------------------------------------------------------
+// UDP transport
+// ---------------------------------------------------------------------------
+
+struct Datagram {
+  IPAddress ip;
+  uint16_t port;
+  std::vector<uint8_t> data;
+};
+
+// In-memory UDP. onSend, if set, can queue replies to each sent datagram.
+class FakeUDP : public UDP {
+ public:
+  bool beginOk = true;
+  int begins = 0;
+  int stops = 0;
+  std::deque<Datagram> in;
+  std::vector<Datagram> out;
+  std::function<void(const Datagram &)> onSend;
+
+  uint8_t begin(uint16_t) override {
+    begins++;
+    return beginOk ? 1 : 0;
+  }
+  void stop() override { stops++; }
+  int beginPacket(IPAddress ip, uint16_t port) override {
+    tx_ = {ip, port, {}};
+    return 1;
+  }
+  size_t write(const uint8_t *b, size_t n) override {
+    tx_.data.insert(tx_.data.end(), b, b + n);
+    return n;
+  }
+  int endPacket() override {
+    out.push_back(tx_);
+    if (onSend) onSend(tx_);
+    return 1;
+  }
+  // Like the ESP32 core: nothing new until the current datagram is consumed.
+  int parsePacket() override {
+    if (pos_ < rx_.data.size() || in.empty()) return 0;
+    rx_ = in.front();
+    in.pop_front();
+    pos_ = 0;
+    return (int)rx_.data.size();
+  }
+  int read(unsigned char *b, size_t n) override {
+    size_t k = std::min(n, rx_.data.size() - pos_);
+    if (k) memcpy(b, rx_.data.data() + pos_, k);
+    pos_ += k;
+    return (int)k;
+  }
+  IPAddress remoteIP() override { return rx_.ip; }
+  uint16_t remotePort() override { return rx_.port; }
+
+ private:
+  Datagram rx_, tx_;
+  size_t pos_ = 0;
+};
+
+static std::vector<uint8_t> unframed(std::vector<uint8_t> v) {
+  v.erase(v.begin(), v.begin() + 2);
+  return v;
+}
+
+static uint16_t idOf(const Datagram &d) {
+  return (uint16_t)((d.data[0] << 8) | d.data[1]);
+}
+
+static const IPAddress kDns(1, 1, 1, 1);
+
+static Datagram udpAnswer(uint16_t id, std::vector<uint8_t> rdata) {
+  return {kDns, 53, unframed(makeResponse(id, "example.com", 1, rdata, 300))};
+}
+
+TEST(udp_client_resolves_a_record) {
+  FakeUDP net;
+  net.onSend = [&](const Datagram &q) {
+    net.in.push_back(udpAnswer(idOf(q), {93, 184, 216, 34}));
+  };
+  TinyDNSClient dns(net, kDns);
+
+  IPAddress ip;
+  CHECK(dns.resolve("example.com", ip));
+  CHECK(ip == IPAddress(93, 184, 216, 34));
+  CHECK(dns.lastTtl() == 300);
+  CHECK(net.begins == 1 && net.stops == 1);
+  CHECK(net.out.size() == 1 && net.out[0].ip == kDns && net.out[0].port == 53);
+  // No TCP length prefix: message is exactly header + question
+  CHECK(net.out[0].data ==
+        unframed(makeQueryFramed(idOf(net.out[0]), "example.com", 1)));
+}
+
+TEST(udp_client_ignores_unrelated_datagrams) {
+  FakeUDP net;
+  net.onSend = [&](const Datagram &q) {
+    uint16_t id = idOf(q);
+    net.in.push_back(udpAnswer((uint16_t)(id + 1), {6, 6, 6, 6}));  // wrong ID
+    Datagram spoof = udpAnswer(id, {6, 6, 6, 6});
+    spoof.ip = IPAddress(6, 6, 6, 6);
+    net.in.push_back(spoof);
+    spoof = udpAnswer(id, {6, 6, 6, 6});
+    spoof.port = 5353;
+    net.in.push_back(spoof);
+    net.in.push_back({kDns, 53, std::vector<uint8_t>(3000, 0xFF)});  // oversized
+    net.in.push_back(udpAnswer(id, {1, 2, 3, 4}));
+  };
+  TinyDNSClient dns(net, kDns);
+
+  IPAddress ip;
+  CHECK(dns.resolve("example.com", ip));
+  CHECK(ip == IPAddress(1, 2, 3, 4));
+}
+
+TEST(udp_client_resends_lost_query) {
+  FakeUDP net;
+  net.onSend = [&](const Datagram &q) {
+    if (net.out.size() == 2) net.in.push_back(udpAnswer(idOf(q), {1, 2, 3, 4}));
+  };
+  TinyDNSClient dns(net, kDns);
+
+  IPAddress ip;
+  CHECK(dns.resolve("example.com", ip));
+  CHECK(net.out.size() == 2 && net.out[0].data == net.out[1].data);
+}
+
+TEST(udp_client_times_out) {
+  FakeUDP net;
+  TinyDNSClient dns(net, kDns);
+  dns.setTimeout(2500);
+  uint32_t start = millis();
+
+  IPAddress ip;
+  CHECK(!dns.resolve("example.com", ip));
+  CHECK(dns.lastResult() == DNSResult::Timeout);
+  CHECK(millis() - start == 2500);
+  CHECK(net.out.size() == 3);
+  CHECK(net.stops == 1);
+}
+
+TEST(udp_client_reports_begin_failure_and_truncation) {
+  FakeUDP net;
+  net.beginOk = false;
+  TinyDNSClient dns(net, kDns);
+  IPAddress ip;
+  CHECK(!dns.resolve("example.com", ip));
+  CHECK(dns.lastResult() == DNSResult::ConnectFailed);
+
+  net.beginOk = true;
+  net.onSend = [&](const Datagram &q) {
+    Datagram d = udpAnswer(idOf(q), {});
+    d.data[2] |= 0x02;  // TC
+    net.in.push_back(d);
+  };
+  CHECK(!dns.resolve("example.com", ip));
+  CHECK(dns.lastResult() == DNSResult::Truncated);
+}
+
+TEST(udp_server_shares_cache_with_tcp) {
+  FakeUDP upstreamNet;
+  upstreamNet.onSend = [&](const Datagram &q) {
+    upstreamNet.in.push_back(udpAnswer(idOf(q), {1, 2, 3, 4}));
+  };
+  TinyDNSClient upstream(upstreamNet, kDns);
+  TinyDNSServer server(upstream);
+  CHECK(server.begin(8));
+
+  FakeUDP listener;
+  CHECK(!server.handle(listener));  // nothing pending
+  CHECK(listener.out.empty());
+
+  const IPAddress peer(192, 168, 1, 77);
+  listener.in.push_back(
+      {peer, 40000, unframed(makeQueryFramed(9, "example.com", 1))});
+  CHECK(server.handle(listener));
+  CHECK(listener.out.size() == 1);
+  const Datagram &r = listener.out[0];
+  CHECK(r.ip == peer && r.port == 40000);
+  CHECK(r.data == udpAnswer(9, {1, 2, 3, 4}).data);
+
+  FakeClient tcp;
+  tcp.in = makeQueryFramed(10, "example.com", 1);
+  CHECK(server.handle(tcp));
+  CHECK(server.cacheHits() == 1 && server.cacheMisses() == 1);
+  CHECK(unframed(tcp.out).size() == r.data.size());
+}
+
+TEST(udp_server_ignores_garbage) {
+  FakeClient upstreamNet;
+  TinyDNSClient upstream(upstreamNet, kDns);
+  TinyDNSServer server(upstream);
+  FakeUDP listener;
+  listener.in.push_back({kDns, 1, {1, 2, 3}});                        // too short
+  listener.in.push_back({kDns, 1, std::vector<uint8_t>(3000, 0)});    // too long
+  listener.in.push_back(udpAnswer(1, {1, 2, 3, 4}));                  // a response
+  for (int i = 0; i < 3; i++) CHECK(!server.handle(listener));
+  CHECK(listener.in.empty() && listener.out.empty());
 }
 
 // ---------------------------------------------------------------------------

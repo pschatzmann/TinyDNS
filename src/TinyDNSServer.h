@@ -1,10 +1,10 @@
 /**
  * @file TinyDNSServer.h
- * @brief Caching DNS-over-TCP server for Arduino, backed by an LRU cache.
+ * @brief Caching DNS server (UDP and TCP) for Arduino, backed by an LRU cache.
  *
  * Accepts DNS queries on a stream Client (e.g. a WiFiClient obtained from
- * a WiFiServer listening on port 53), answers A/AAAA questions from an
- * LRU cache and forwards cache misses to an upstream TinyDNSClient.
+ * a WiFiServer listening on port 53) or a UDP object, answers A/AAAA
+ * questions from an LRU cache and forwards cache misses to an upstream TinyDNSClient.
  *
  * @author Phil Schatzmann
  */
@@ -12,6 +12,7 @@
 
 #include <Arduino.h>
 #include <Client.h>
+#include <Udp.h>
 #include <string.h>
 
 #include "TinyDNSBlocklist.h"
@@ -57,9 +58,11 @@ struct TinyDNSHost {
  * forwards misses to an upstream TinyDNSClient.
  *
  * Usage: accept a connection on a server socket and pass the client to
- * handle(). Each call reads exactly one query and writes one response.
- * The upstream client must use a different Client than the incoming
- * connection, and must outlive this server.
+ * handle(), and/or pass a UDP object listening on port 53 to handle() from
+ * loop(). Each call reads at most one query and writes one response. Both
+ * transports can be served by the same instance and share its cache.
+ * The upstream client must use a different Client or UDP object than the
+ * incoming side, and must outlive this server.
  *
  * An optional static host table (see the constructors) is checked
  * first; its entries are answered without touching the cache or the
@@ -180,84 +183,35 @@ class TinyDNSServer {
     if (msgLen < 12 || msgLen > sizeof(query_)) return false;
     if (!readExact(client, query_, msgLen, deadline)) return false;
 
-    uint16_t id = ((uint16_t)query_[0] << 8) | query_[1];
-    if (query_[2] & 0x80) return false;  // not a query, ignore
-    uint8_t opcode = (query_[2] >> 3) & 0x0F;
-    uint16_t qdcount = ((uint16_t)query_[4] << 8) | query_[5];
+    size_t len = processQuery(msgLen);
+    if (len == 0) return false;
+    uint8_t outPrefix[2] = {(uint8_t)(len >> 8), (uint8_t)(len & 0xFF)};
+    size_t written = client.write(outPrefix, 2);
+    written += client.write(reply_, len);
+    client.flush();
+    return written == len + 2;
+  }
 
-    if (opcode != 0) return sendReply(client, id, RCODE_NOTIMP, 0, 0, nullptr, 0, 0);
-    if (qdcount != 1) return sendReply(client, id, RCODE_FORMERR, 0, 0, nullptr, 0, 0);
+  /**
+   * @brief Answer one pending DNS query received over UDP, if any.
+   *
+   * Returns immediately when no datagram is waiting, so call it from every
+   * loop(). Call udp.begin(53) once in setup().
+   * @param udp Listening UDP object. Must not be the one used by upstream.
+   * @return true if a response was sent, false if there was no query or it
+   * could not be answered.
+   */
+  bool handle(UDP &udp) {
+    size_t msgLen = TinyDNSClient::readDatagram(udp, query_, sizeof(query_));
+    if (msgLen < 12) return false;
+    IPAddress peer = udp.remoteIP();
+    uint16_t peerPort = udp.remotePort();
 
-    char name[Cache::kMaxNameLen];
-    uint16_t qtype = 0;
-    size_t qEnd = 0;
-    if (!parseQuestion(msgLen, name, sizeof(name), qtype, qEnd)) {
-      return sendReply(client, id, RCODE_FORMERR, 0, 0, nullptr, 0, 0);
-    }
-    size_t questionLen = qEnd - 12;
-
-    // Blocklist first, for every QTYPE, so HTTPS/SVCB records of a blocked
-    // name cannot bypass the sinkhole. Allowlisted names fall through.
-    if (blocklist_.check(name) == TinyDNSBlockAction::Block) {
-      blocked_++;
-      return sendBlocked(client, id, questionLen, qtype);
-    }
-
-    if (qtype != kTypeA && qtype != kTypeAAAA) {
-      return sendReply(client, id, RCODE_NOTIMP, questionLen, qtype, nullptr, 0, 0);
-    }
-
-    // Static host table: authoritative, bypasses cache and upstream
-    const TinyDNSHost *host = findHost(name);
-    if (host) {
-      if (qtype == kTypeA) {
-        uint8_t ip4[4] = {host->ip[0], host->ip[1], host->ip[2], host->ip[3]};
-        return sendReply(client, id, RCODE_OK, questionLen, qtype, ip4, 4, maxTtl_);
-      }
-      // Host exists but has no IPv6 address: NODATA (NOERROR, no answer)
-      return sendReply(client, id, RCODE_OK, questionLen, qtype, nullptr, 0, 0);
-    }
-
-    // Cache lookup
-    uint32_t now = millis();
-    const Cache::Entry *e = cache_.get(name, qtype, now);
-    if (e) {
-      hits_++;
-      uint32_t remaining = (uint32_t)(e->expiresMs - now) / 1000UL;
-      return sendReply(client, id, RCODE_OK, questionLen, qtype, e->rdata,
-                       e->rdlen, remaining);
-    }
-
-    // Cache miss: ask upstream
-    misses_++;
-    uint8_t rdata[16];
-    uint8_t rdlen = 0;
-    bool ok = false;
-    if (qtype == kTypeA) {
-      IPAddress ip;
-      ok = upstream_.resolve(name, ip);
-      if (ok) {
-        for (int k = 0; k < 4; k++) rdata[k] = ip[k];
-        rdlen = 4;
-      }
-    } else {
-      ok = upstream_.resolveV6(name, rdata);
-      if (ok) rdlen = 16;
-    }
-
-    if (!ok) {
-      uint8_t rcode = upstream_.lastResult() == DNSResult::NotFound
-                          ? RCODE_NXDOMAIN
-                          : RCODE_SERVFAIL;
-      return sendReply(client, id, rcode, questionLen, qtype, nullptr, 0, 0);
-    }
-
-    uint32_t ttl = upstream_.lastTtl();
-    if (ttl > maxTtl_) ttl = maxTtl_;
-    if (ttl > 0) {
-      cache_.put(name, qtype, rdata, rdlen, millis() + ttl * 1000UL);
-    }
-    return sendReply(client, id, RCODE_OK, questionLen, qtype, rdata, rdlen, ttl);
+    size_t len = processQuery(msgLen);
+    if (len == 0) return false;
+    if (!udp.beginPacket(peer, peerPort)) return false;
+    size_t written = udp.write(reply_, len);
+    return udp.endPacket() && written == len;
   }
 
  protected:
@@ -286,6 +240,92 @@ class TinyDNSServer {
   uint32_t blocked_ = 0;
   uint8_t query_[TINY_DNS_MAX_PACKET_SIZE];  ///< Incoming query buffer.
   uint8_t reply_[TINY_DNS_MAX_PACKET_SIZE];  ///< Outgoing response buffer.
+
+  /**
+   * @brief Answer the query in query_, whichever transport it came from.
+   * @param msgLen Length of the query message, at least 12.
+   * @return Length of the response placed in reply_, or 0 to send nothing.
+   */
+  size_t processQuery(size_t msgLen) {
+    uint16_t id = ((uint16_t)query_[0] << 8) | query_[1];
+    if (query_[2] & 0x80) return 0;  // not a query, ignore
+    uint8_t opcode = (query_[2] >> 3) & 0x0F;
+    uint16_t qdcount = ((uint16_t)query_[4] << 8) | query_[5];
+
+    if (opcode != 0) return buildReply(id, RCODE_NOTIMP, 0, 0, nullptr, 0, 0);
+    if (qdcount != 1) return buildReply(id, RCODE_FORMERR, 0, 0, nullptr, 0, 0);
+
+    char name[Cache::kMaxNameLen];
+    uint16_t qtype = 0;
+    size_t qEnd = 0;
+    if (!parseQuestion(msgLen, name, sizeof(name), qtype, qEnd)) {
+      return buildReply(id, RCODE_FORMERR, 0, 0, nullptr, 0, 0);
+    }
+    size_t questionLen = qEnd - 12;
+
+    // Blocklist first, for every QTYPE, so HTTPS/SVCB records of a blocked
+    // name cannot bypass the sinkhole. Allowlisted names fall through.
+    if (blocklist_.check(name) == TinyDNSBlockAction::Block) {
+      blocked_++;
+      return buildBlocked(id, questionLen, qtype);
+    }
+
+    if (qtype != kTypeA && qtype != kTypeAAAA) {
+      return buildReply(id, RCODE_NOTIMP, questionLen, qtype, nullptr, 0, 0);
+    }
+
+    // Static host table: authoritative, bypasses cache and upstream
+    const TinyDNSHost *host = findHost(name);
+    if (host) {
+      if (qtype == kTypeA) {
+        uint8_t ip4[4] = {host->ip[0], host->ip[1], host->ip[2], host->ip[3]};
+        return buildReply(id, RCODE_OK, questionLen, qtype, ip4, 4, maxTtl_);
+      }
+      // Host exists but has no IPv6 address: NODATA (NOERROR, no answer)
+      return buildReply(id, RCODE_OK, questionLen, qtype, nullptr, 0, 0);
+    }
+
+    // Cache lookup
+    uint32_t now = millis();
+    const Cache::Entry *e = cache_.get(name, qtype, now);
+    if (e) {
+      hits_++;
+      uint32_t remaining = (uint32_t)(e->expiresMs - now) / 1000UL;
+      return buildReply(id, RCODE_OK, questionLen, qtype, e->rdata,
+                       e->rdlen, remaining);
+    }
+
+    // Cache miss: ask upstream
+    misses_++;
+    uint8_t rdata[16];
+    uint8_t rdlen = 0;
+    bool ok = false;
+    if (qtype == kTypeA) {
+      IPAddress ip;
+      ok = upstream_.resolve(name, ip);
+      if (ok) {
+        for (int k = 0; k < 4; k++) rdata[k] = ip[k];
+        rdlen = 4;
+      }
+    } else {
+      ok = upstream_.resolveV6(name, rdata);
+      if (ok) rdlen = 16;
+    }
+
+    if (!ok) {
+      uint8_t rcode = upstream_.lastResult() == DNSResult::NotFound
+                          ? RCODE_NXDOMAIN
+                          : RCODE_SERVFAIL;
+      return buildReply(id, rcode, questionLen, qtype, nullptr, 0, 0);
+    }
+
+    uint32_t ttl = upstream_.lastTtl();
+    if (ttl > maxTtl_) ttl = maxTtl_;
+    if (ttl > 0) {
+      cache_.put(name, qtype, rdata, rdlen, millis() + ttl * 1000UL);
+    }
+    return buildReply(id, RCODE_OK, questionLen, qtype, rdata, rdlen, ttl);
+  }
 
   /**
    * @brief Find a static host entry by name (case-insensitive).
@@ -365,33 +405,32 @@ class TinyDNSServer {
   /**
    * @brief Answer a query for a blocked name according to blockPolicy_.
    */
-  bool sendBlocked(Client &client, uint16_t id, size_t questionLen,
-                   uint16_t qtype) {
+  size_t buildBlocked(uint16_t id, size_t questionLen, uint16_t qtype) {
     switch (blockPolicy_) {
       case TinyDNSBlockPolicy::NXDomain:
-        return sendReply(client, id, RCODE_NXDOMAIN, questionLen, qtype, nullptr, 0, 0);
+        return buildReply(id, RCODE_NXDOMAIN, questionLen, qtype, nullptr, 0, 0);
       case TinyDNSBlockPolicy::Refused:
-        return sendReply(client, id, RCODE_REFUSED, questionLen, qtype, nullptr, 0, 0);
+        return buildReply(id, RCODE_REFUSED, questionLen, qtype, nullptr, 0, 0);
       case TinyDNSBlockPolicy::Sinkhole:
       default:
         if (qtype == kTypeA) {
-          return sendReply(client, id, RCODE_OK, questionLen, qtype, sinkhole_, 4,
+          return buildReply(id, RCODE_OK, questionLen, qtype, sinkhole_, 4,
                            sinkholeTtl_);
         }
         // AAAA and other types: the sinkhole has no IPv6 address, so NODATA
-        return sendReply(client, id, RCODE_OK, questionLen, qtype, nullptr, 0, 0);
+        return buildReply(id, RCODE_OK, questionLen, qtype, nullptr, 0, 0);
     }
   }
 
   /**
-   * @brief Build and send a TCP-framed response.
+   * @brief Build a response message in reply_ (no TCP length prefix).
    * @param questionLen Bytes of question to echo from query_ (0 = none).
    * @param rdata Answer RDATA, or nullptr for no answer section.
-   * @return true if all bytes were written.
+   * @return Length of the message.
    */
-  bool sendReply(Client &client, uint16_t id, uint8_t rcode, size_t questionLen,
-                 uint16_t qtype, const uint8_t *rdata, uint8_t rdlen,
-                 uint32_t ttl) {
+  size_t buildReply(uint16_t id, uint8_t rcode, size_t questionLen,
+                    uint16_t qtype, const uint8_t *rdata, uint8_t rdlen,
+                    uint32_t ttl) {
     bool hasAnswer = questionLen > 0 && rdata != nullptr && rdlen > 0;
     size_t pos = 0;
 
@@ -430,10 +469,6 @@ class TinyDNSServer {
       pos += rdlen;
     }
 
-    uint8_t lenPrefix[2] = {(uint8_t)(pos >> 8), (uint8_t)(pos & 0xFF)};
-    size_t written = client.write(lenPrefix, 2);
-    written += client.write(reply_, pos);
-    client.flush();
-    return written == pos + 2;
+    return pos;
   }
 };

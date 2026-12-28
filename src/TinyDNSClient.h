@@ -1,6 +1,6 @@
 /**
  * @file TinyDNSClient.h
- * @brief Header-only DNS-over-TCP/TLS resolver for Arduino.
+ * @brief Header-only DNS resolver for Arduino over UDP, TCP or TLS.
  *
  * Resolves hostnames by speaking DNS over a stream Client (RFC 1035
  * section 4.2.2 TCP framing: each DNS message is prefixed by a 2-byte
@@ -10,12 +10,17 @@
  * WiFiClientSecure (DNS-over-TLS, port 853) against a resolver that
  * supports it (e.g. 1.1.1.1:853, 8.8.8.8:853).
  *
+ * Alternatively pass any Arduino UDP implementation (WiFiUDP, EthernetUDP)
+ * to use classic DNS over UDP (one message per datagram, port 53).
+ *
  * @code
  * WiFiClient net;
  * TinyDNSClient dns(net, IPAddress(1, 1, 1, 1));
  * IPAddress ip;
  * if (dns.resolve("example.com", ip)) { ... }
  * @endcode
+ *
+ * For UDP, declare `WiFiUDP net;` instead; the rest is identical.
  *
  * @author Phil Schatzmann
  */
@@ -24,6 +29,7 @@
 #include <Arduino.h>
 #include <Client.h>
 #include <IPAddress.h>
+#include <Udp.h>
 #include <string.h>
 
 #ifndef TINY_DNS_MAX_PACKET_SIZE
@@ -32,6 +38,12 @@
 
 #ifndef TINY_DNS_DEFAULT_TIMEOUT_MS
 #define TINY_DNS_DEFAULT_TIMEOUT_MS 5000
+#endif
+
+// UDP only: resend an unanswered query after this many milliseconds, until
+// the overall timeout expires.
+#ifndef TINY_DNS_UDP_RETRY_MS
+#define TINY_DNS_UDP_RETRY_MS 1000
 #endif
 
 // Well-known public DNS servers. Use them as the server argument of
@@ -50,17 +62,18 @@
 enum class DNSResult : uint8_t {
   Ok = 0,           ///< Query succeeded and a matching record was found.
   NotConfigured,    ///< begin() was never called, or hostname was null.
-  ConnectFailed,    ///< Client::connect() to the DNS server failed.
-  SendFailed,       ///< Writing the query to the Client failed.
+  ConnectFailed,    ///< Client::connect() or UDP::begin() failed.
+  SendFailed,       ///< Sending the query failed.
   Timeout,          ///< No complete response was received in time.
   InvalidResponse,  ///< The response was malformed or the framing was invalid.
   ServerError,      ///< The server replied with a non-zero RCODE.
   NotFound,         ///< The response contained no matching A/AAAA record.
+  Truncated,        ///< The reply was truncated (TC) before a matching record.
 };
 
 /**
  * @brief Header-only DNS resolver that queries over a generic Arduino
- * Client rather than UDP.
+ * Client or UDP object.
  *
  * TinyDNSClient speaks DNS-over-TCP framing (RFC 1035 section 4.2.2) on
  * top of whatever Client implementation is supplied, so it works with
@@ -69,6 +82,13 @@ enum class DNSResult : uint8_t {
  * resolveV6() connects, sends one query, reads the response, and
  * disconnects again, so the Client can be reused for other purposes
  * between calls.
+ *
+ * When bound to a UDP object it sends plain datagrams instead, resending
+ * lost queries every TINY_DNS_UDP_RETRY_MS. The UDP object is opened on a
+ * random local port for each query and stopped afterwards, so it must not be
+ * shared with a listener such as the one passed to TinyDNSServer::handle().
+ * Ports and transaction IDs come from random(); on boards where that is not
+ * hardware backed, call randomSeed() first to make replies hard to spoof.
  */
 class TinyDNSClient {
  public:
@@ -89,6 +109,17 @@ class TinyDNSClient {
   }
 
   /**
+   * @brief Construct and configure a resolver that uses DNS over UDP.
+   * @param udp UDP object used to talk to the DNS server (e.g. WiFiUDP,
+   * EthernetUDP). Must outlive this resolver.
+   * @param server IP address of the DNS server.
+   * @param port UDP port of the DNS server.
+   */
+  TinyDNSClient(UDP &udp, IPAddress server, uint16_t port = 53) {
+    begin(udp, server, port);
+  }
+
+  /**
    * @brief Bind the resolver to a Client and DNS server.
    *
    * The Client is only connected for the duration of a resolve() call
@@ -102,6 +133,24 @@ class TinyDNSClient {
    */
   void begin(Client &client, IPAddress server, uint16_t port = 53) {
     client_ = &client;
+    udp_ = nullptr;
+    server_ = server;
+    port_ = port;
+  }
+
+  /**
+   * @brief Bind the resolver to a UDP object and DNS server.
+   *
+   * Do not call udp.begin() yourself: the resolver opens and stops the UDP
+   * object for each query.
+   * @param udp UDP object used to talk to the DNS server. Must outlive this
+   * resolver.
+   * @param server IP address of the DNS server.
+   * @param port UDP port of the DNS server.
+   */
+  void begin(UDP &udp, IPAddress server, uint16_t port = 53) {
+    udp_ = &udp;
+    client_ = nullptr;
     server_ = server;
     port_ = port;
   }
@@ -226,6 +275,7 @@ class TinyDNSClient {
   static const uint16_t kTypeAAAA = 28;  ///< DNS QTYPE/RTYPE for AAAA records.
 
   Client *client_ = nullptr;    ///< Client used to reach the DNS server.
+  UDP *udp_ = nullptr;          ///< UDP used instead of client_, if set.
   IPAddress server_;            ///< DNS server address, set via begin().
   uint16_t port_ = 53;          ///< DNS server port, set via begin().
   uint32_t timeoutMs_ = TINY_DNS_DEFAULT_TIMEOUT_MS;  ///< Per-query timeout.
@@ -257,7 +307,9 @@ class TinyDNSClient {
    */
   bool resolveType(const char *hostname, uint16_t qtype, uint8_t *rdataOut,
                     size_t rdataLen) {
-    if (!client_ || !hostname) return fail(DNSResult::NotConfigured);
+    if (!hostname) return fail(DNSResult::NotConfigured);
+    if (udp_) return resolveUdp(hostname, qtype, rdataOut, rdataLen);
+    if (!client_) return fail(DNSResult::NotConfigured);
 
     if (!client_->connect(server_, port_)) return fail(DNSResult::ConnectFailed);
 
@@ -279,6 +331,78 @@ class TinyDNSClient {
     bool ok = readAndParse(id, qtype, rdataOut, rdataLen);
     client_->stop();
     return ok;
+  }
+
+  /**
+   * @brief Run one query/response cycle over UDP. Parameters and result as
+   * for resolveType().
+   */
+  bool resolveUdp(const char *hostname, uint16_t qtype, uint8_t *rdataOut,
+                  size_t rdataLen) {
+    uint16_t id = (uint16_t)random(0L, 65536L);
+    if (buildQuery(buffer_, sizeof(buffer_), id, hostname, qtype) == 0) {
+      return fail(DNSResult::InvalidResponse);
+    }
+    if (!udp_->begin((uint16_t)random(49152L, 65536L))) {
+      return fail(DNSResult::ConnectFailed);
+    }
+    bool ok = exchangeUdp(id, hostname, qtype, rdataOut, rdataLen);
+    udp_->stop();
+    return ok;
+  }
+
+  /**
+   * @brief Send the query, resending it while unanswered, and parse the
+   * first datagram that belongs to it. Others are ignored.
+   */
+  bool exchangeUdp(uint16_t id, const char *hostname, uint16_t qtype,
+                   uint8_t *rdataOut, size_t rdataLen) {
+    uint32_t start = millis();
+    do {
+      // Rebuilt for each attempt: received datagrams overwrite buffer_.
+      size_t len = buildQuery(buffer_, sizeof(buffer_), id, hostname, qtype);
+      if (!udp_->beginPacket(server_, port_) ||
+          udp_->write(buffer_, len) != len || !udp_->endPacket()) {
+        return fail(DNSResult::SendFailed);
+      }
+
+      uint32_t sent = millis();
+      while (millis() - sent < TINY_DNS_UDP_RETRY_MS &&
+             millis() - start < timeoutMs_) {
+        size_t n = readDatagram(*udp_, buffer_, sizeof(buffer_));
+        if (n == 0) {
+          delay(1);  // lets the network stack run
+          continue;
+        }
+        if (n >= 12 && (((uint16_t)buffer_[0] << 8) | buffer_[1]) == id &&
+            (buffer_[2] & 0x80) && udp_->remoteIP() == server_ &&
+            udp_->remotePort() == port_) {
+          return parseResponse(buffer_, n, id, qtype, rdataOut, rdataLen);
+        }
+      }
+    } while (millis() - start < timeoutMs_);
+    return fail(DNSResult::Timeout);
+  }
+
+  /**
+   * @brief Read the next pending datagram, without blocking.
+   *
+   * A datagram that does not fit is consumed and dropped: some cores do not
+   * deliver the next one while unread data remains.
+   * @return Length of the datagram, or 0 if there was none or it was dropped.
+   */
+  static size_t readDatagram(UDP &udp, uint8_t *buf, size_t cap) {
+    int size = udp.parsePacket();
+    if (size <= 0) return 0;
+    size_t total = 0;
+    while (total < (size_t)size) {
+      // Once buf is full, keep overwriting it to discard the remainder.
+      size_t offset = total < cap ? total : 0;
+      int r = udp.read(buf + offset, cap - offset);
+      if (r <= 0) break;
+      total += (size_t)r;
+    }
+    return total == (size_t)size && total <= cap ? total : 0;
   }
 
   /**
@@ -451,8 +575,11 @@ class TinyDNSClient {
       pos += rdlen;
     }
 
+    if (buf[2] & 0x02) return fail(DNSResult::Truncated);  // TC
     return fail(DNSResult::NotFound);
   }
+
+  friend class TinyDNSServer;  // shares readDatagram()
 };
 
 /**

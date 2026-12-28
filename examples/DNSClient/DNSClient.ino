@@ -1,6 +1,7 @@
 // Resolves a hostname using DNS-over-TCP against TINY_DNS_SERVER_IP
 // (Google 8.8.8.8 by default) on port 53.
-// Swap WiFiClient for WiFiClientSecure + port 853 to use DNS-over-TLS.
+// Swap WiFiClient for WiFiClientSecure + port 853 to use DNS-over-TLS,
+// or for WiFiUDP (#include <WiFiUdp.h>) to use DNS over UDP.
 #include <WiFi.h>
 #include <TinyDNSClient.h>
 

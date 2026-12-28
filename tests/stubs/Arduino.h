@@ -14,6 +14,8 @@
 // Mock clock, defined in test_main.cpp. Tests advance it directly.
 extern uint32_t g_mockMillis;
 inline uint32_t millis() { return g_mockMillis; }
+inline void delay(uint32_t ms) { g_mockMillis += ms; }
+inline long random(long lo, long hi) { return lo + std::rand() % (hi - lo); }
 
 // Minimal subset of the Arduino String API used by the library.
 class String {

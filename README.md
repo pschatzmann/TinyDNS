@@ -4,9 +4,7 @@
 [![Build: CMake](https://img.shields.io/badge/Build-CMake-064F8C.svg?logo=cmake)](CMakeLists.txt)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-TinyDNS is a header-only DNS library for Arduino. It sends DNS queries over any
-Arduino `Client`, so it works with plain DNS over TCP (port 53) and DNS over
-TLS (port 853).
+TinyDNS is a header-only C++ DNS library for Arduino. It sends DNS queries over any Arduino `UDP` or `Client` object, so it works with DNS over UDP (port 53), DNS over TCP (port 53) and DNS over TLS (port 853).
 
 It provides:
 
@@ -22,8 +20,33 @@ It provides:
 - The server answers blocked names with a configurable sinkhole policy
   (`Sinkhole`, `NXDomain` or `Refused`).
 
-The server speaks DNS over TCP only. Clients that send UDP queries on port 53
-will not reach it.
+## UDP and TCP
+
+The transport follows from the object you pass in:
+
+```cpp
+WiFiUDP net;     // DNS over UDP; use WiFiClient for TCP
+TinyDNSClient dns(net, DNS_GOOGLE_PRIMARY);
+```
+
+The server answers both. Most clients use UDP, so listen on it as well:
+
+```cpp
+WiFiUDP udpListener;            // setup(): udpListener.begin(53);
+WiFiServer listener(53);        // setup(): listener.begin();
+
+void loop() {
+  dnsServer.handle(udpListener);  // returns immediately if nothing is pending
+  WiFiClient client = listener.available();
+  if (client) {
+    dnsServer.handle(client);
+    client.stop();
+  }
+}
+```
+
+The upstream `TinyDNSClient` needs its own `UDP` or `Client` object, separate
+from the listeners.
 
 ## Ad blocking
 

@@ -1,4 +1,4 @@
-// Ad blocker: a DNS server (DNS-over-TCP, port 53) that answers blocked
+// Ad blocker: a DNS server (UDP and TCP, port 53) that answers blocked
 // domains with a sinkhole address and forwards everything else upstream.
 //
 // The blocklist is compiled into the sketch from blocklist_data.h, a
@@ -13,10 +13,8 @@
 // On ESP32, select Tools > Partition Scheme > "Huge APP (3MB)" (PartitionScheme=huge_app):
 // the image is about 2.7 MB and does not fit the default partition.
 // Point the devices on your network at this board's IP as their DNS server.
-//
-// Note: this server speaks DNS over TCP only, so clients that use UDP port 53
-// will not reach it. Use a DNS-over-TCP capable client, or add a UDP listener.
 #include <WiFi.h>
+#include <WiFiUdp.h>
 #include <TinyDNS.h>
 
 #include "blocklist_data.h"  // generated: defines adblock_store (PROGMEM data)
@@ -29,7 +27,8 @@ TinyDNSHuffmanStore blocklistStore(adblock_store);
 WiFiClient upstreamNet;  // used only for forwarding non-blocked cache misses
 TinyDNSClient upstream(upstreamNet, DNS_GOOGLE_PRIMARY);
 TinyDNSServer dnsServer(upstream);
-WiFiServer listener(53);
+WiFiServer listener(53);  // DNS over TCP
+WiFiUDP udpListener;      // DNS over UDP, used by most clients
 
 void setup() {
   Serial.begin(115200);
@@ -63,17 +62,25 @@ void setup() {
   dnsServer.setMaxTtl(600);
   if (!dnsServer.begin()) Serial.println("cache allocation failed");
   listener.begin();
+  if (!udpListener.begin(53)) Serial.println("UDP listen failed");
 }
 
 void loop() {
-  WiFiClient client = listener.available();
-  if (!client) return;
-
   uint32_t blockedBefore = dnsServer.blockedCount();
-  bool ok = dnsServer.handle(client);
-  client.stop();
+  if (dnsServer.handle(udpListener)) printStats("UDP", true, blockedBefore);
 
-  Serial.print("query ");
+  WiFiClient client = listener.available();
+  if (client) {
+    blockedBefore = dnsServer.blockedCount();
+    bool ok = dnsServer.handle(client);
+    client.stop();
+    printStats("TCP", ok, blockedBefore);
+  }
+}
+
+void printStats(const char *transport, bool ok, uint32_t blockedBefore) {
+  Serial.print(transport);
+  Serial.print(" query ");
   Serial.print(ok ? "answered" : "failed");
   Serial.print(dnsServer.blockedCount() != blockedBefore ? " (blocked)" : "");
   Serial.print("  blocked total: ");

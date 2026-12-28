@@ -11,6 +11,10 @@ class IPAddress {
 
   uint8_t operator[](int i) const { return b_[i]; }
 
+  bool operator==(const IPAddress &o) const {
+    return memcmp(b_, o.b_, sizeof(b_)) == 0;
+  }
+
   String toString() const {
     char buf[16];
     snprintf(buf, sizeof(buf), "%u.%u.%u.%u", b_[0], b_[1], b_[2], b_[3]);
