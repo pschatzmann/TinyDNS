@@ -1,5 +1,5 @@
 var searchData=
 [
-  ['_7etinydnsblocklist_0',['~TinyDNSBlocklist',['../class_tiny_d_n_s_blocklist.html#a017377fda8993b521953a88947b61e56',1,'TinyDNSBlocklist']]],
-  ['_7etinydnslrucache_1',['~TinyDNSLRUCache',['../class_tiny_d_n_s_l_r_u_cache.html#a8455a298171448eaba11829b4ebcf252',1,'TinyDNSLRUCache']]]
+  ['v4_5f_0',['v4_',['../class_tiny_d_n_s_query.html#ab6c8c3cf8b8d70b387266a90007d6c6e',1,'TinyDNSQuery']]],
+  ['v6_5f_1',['v6_',['../class_tiny_d_n_s_query.html#abe390d983f2da0a0f951619996547815',1,'TinyDNSQuery']]]
 ];

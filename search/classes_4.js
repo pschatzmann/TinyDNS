@@ -7,5 +7,6 @@ var searchData=
   ['tinydnshuffmanstore_4',['TinyDNSHuffmanStore',['../class_tiny_d_n_s_huffman_store.html',1,'']]],
   ['tinydnshuffmanstoredata_5',['TinyDNSHuffmanStoreData',['../struct_tiny_d_n_s_huffman_store_data.html',1,'']]],
   ['tinydnslrucache_6',['TinyDNSLRUCache',['../class_tiny_d_n_s_l_r_u_cache.html',1,'']]],
-  ['tinydnsserver_7',['TinyDNSServer',['../class_tiny_d_n_s_server.html',1,'']]]
+  ['tinydnsquery_7',['TinyDNSQuery',['../class_tiny_d_n_s_query.html',1,'']]],
+  ['tinydnsserver_8',['TinyDNSServer',['../class_tiny_d_n_s_server.html',1,'']]]
 ];

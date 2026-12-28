@@ -4,7 +4,7 @@ var searchData=
   ['bitcount_1',['bitCount',['../struct_tiny_d_n_s_huffman_store_1_1_bit_reader.html#a6b30b1d6bd917cc83a8ff032c610a6d5',1,'TinyDNSHuffmanStore::BitReader']]],
   ['bitpos_2',['bitPos',['../struct_tiny_d_n_s_huffman_store_1_1_bit_reader.html#a58fbd997a0a00abffafe63c27ddf2536',1,'TinyDNSHuffmanStore::BitReader']]],
   ['bitreader_3',['BitReader',['../struct_tiny_d_n_s_huffman_store_1_1_bit_reader.html',1,'TinyDNSHuffmanStore']]],
-  ['block_4',['Block',['../_tiny_d_n_s_blocklist_8h.html#a2c215061b25ae22a8758307e9ead043aae1e4c8c9ccd9fc39c391da4bcd093fb2',1,'TinyDNSBlocklist.h']]],
+  ['block_4',['block',['../_tiny_d_n_s_server_8h.html#a7763d34d53ca78938e6e0d77b945b371ae1e4c8c9ccd9fc39c391da4bcd093fb2',1,'Block:&#160;TinyDNSServer.h'],['../_tiny_d_n_s_blocklist_8h.html#a2c215061b25ae22a8758307e9ead043aae1e4c8c9ccd9fc39c391da4bcd093fb2',1,'Block:&#160;TinyDNSBlocklist.h']]],
   ['blockcount_5',['blockCount',['../struct_tiny_d_n_s_huffman_store_data.html#a359235f8ff745acf36826f7859097c4f',1,'TinyDNSHuffmanStoreData']]],
   ['blockdomain_6',['blockDomain',['../class_tiny_d_n_s_blocklist.html#a7a9e4dd98b0ef7dcb9bd7d8c5f613c76',1,'TinyDNSBlocklist']]],
   ['blocked_5f_7',['blocked_',['../class_tiny_d_n_s_server.html#a532ba8169d3d678a80b861fb4607550f',1,'TinyDNSServer']]],

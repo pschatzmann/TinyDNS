@@ -1,0 +1,13 @@
+<map id="TinyDNSQuery" name="TinyDNSQuery">
+<area shape="rect" id="Node000001" title="A query as passed to the callback set with TinyDNSServer::setCallback(). Valid only during the call." alt="" coords="156,115,272,143"/>
+<area shape="rect" id="Node000002" title=" " alt="" coords="5,5,55,33"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="44,44,62,69,84,89,119,107,158,120,153,120,117,112,80,93,58,72,43,49"/>
+<area shape="rect" id="Node000003" title=" " alt="" coords="78,5,152,33"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="130,44,163,89,193,115,188,114,159,93,128,49"/>
+<area shape="rect" id="Node000004" title=" " alt="" coords="177,5,251,33"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="216,47,216,116,212,114,212,50"/>
+<area shape="rect" id="Node000005" title=" " alt="" coords="275,5,324,33"/>
+<area shape="poly" id="edge4_Node000001_Node000005" title=" " alt="" coords="282,45,247,93,227,117,224,112,243,89,278,47"/>
+<area shape="rect" id="Node000006" title=" " alt="" coords="348,5,414,33"/>
+<area shape="poly" id="edge5_Node000001_Node000006" title=" " alt="" coords="369,45,352,72,329,93,302,108,273,119,272,113,300,103,326,89,348,68,364,48"/>
+</map>
