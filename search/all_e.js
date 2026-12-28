@@ -3,7 +3,7 @@ var searchData=
   ['parsequestion_0',['parseQuestion',['../class_tiny_d_n_s_server.html#a3a217e4affc1aa6ff507b7fd78e70792',1,'TinyDNSServer']]],
   ['parseresponse_1',['parseResponse',['../class_tiny_d_n_s_client.html#a8d60017a5aaa3e1fd44082fcad7d2904',1,'TinyDNSClient']]],
   ['parsestream_2',['parseStream',['../class_tiny_d_n_s_blocklist.html#a1c9d2ba2ad7b01ceb9229c16dc45cbae',1,'TinyDNSBlocklist']]],
-  ['platformio_3',['PlatformIO',['../index.html#autotoc_md4',1,'']]],
+  ['platformio_3',['PlatformIO',['../index.html#autotoc_md5',1,'']]],
   ['pool_5f_4',['pool_',['../class_tiny_d_n_s_blocklist.html#acf40d7ff57eb47ebd4d96aba9e6df1c3',1,'TinyDNSBlocklist']]],
   ['poolcap_5f_5',['poolCap_',['../class_tiny_d_n_s_blocklist.html#aab80a7bb8df363dcb06577811f3d03c7',1,'TinyDNSBlocklist']]],
   ['poollen_5f_6',['poolLen_',['../class_tiny_d_n_s_blocklist.html#a9babee8ce1dafac68483c78f277bfc89',1,'TinyDNSBlocklist']]],
@@ -15,5 +15,6 @@ var searchData=
   ['prefixlens_12',['prefixLens',['../struct_tiny_d_n_s_huffman_store_data.html#a66eb98d7a353fd5022987048869e1921',1,'TinyDNSHuffmanStoreData']]],
   ['prev_13',['prev',['../struct_tiny_d_n_s_l_r_u_cache_1_1_entry.html#a9b0a86f9ab5975a2d37def6c85ae0100',1,'TinyDNSLRUCache::Entry']]],
   ['processline_14',['processLine',['../class_tiny_d_n_s_blocklist.html#a733768300dd6d2daab501c91efb7a624',1,'TinyDNSBlocklist']]],
-  ['put_15',['put',['../class_tiny_d_n_s_l_r_u_cache.html#ad6e4bca42bc0114af4f953151c5b98ad',1,'TinyDNSLRUCache']]]
+  ['processquery_15',['processQuery',['../class_tiny_d_n_s_server.html#afa9a2397271aa612fb5667b342be2702',1,'TinyDNSServer']]],
+  ['put_16',['put',['../class_tiny_d_n_s_l_r_u_cache.html#ad6e4bca42bc0114af4f953151c5b98ad',1,'TinyDNSLRUCache']]]
 ];

@@ -1,9 +1,9 @@
 var searchData=
 [
-  ['ide_0',['Arduino IDE',['../index.html#autotoc_md3',1,'']]],
+  ['ide_0',['Arduino IDE',['../index.html#autotoc_md4',1,'']]],
   ['index_1',['index',['../struct_tiny_d_n_s_huffman_store_data.html#ad8ead1a368144411cf64e4993f140730',1,'TinyDNSHuffmanStoreData']]],
   ['insertraw_2',['insertRaw',['../class_tiny_d_n_s_blocklist.html#a2aabb9f2de1bfe4a49ea038aacf14eca',1,'TinyDNSBlocklist']]],
-  ['installation_3',['Installation',['../index.html#autotoc_md2',1,'']]],
+  ['installation_3',['Installation',['../index.html#autotoc_md3',1,'']]],
   ['intern_4',['intern',['../class_tiny_d_n_s_blocklist.html#a2e2bd591e9ba04cc8e9d23fbbbcb303b',1,'TinyDNSBlocklist']]],
   ['invalidresponse_5',['InvalidResponse',['../_tiny_d_n_s_client_8h.html#a00fc95e780e20ac9c36242ef62133315a33f317695948b584444f4b7525da594e',1,'TinyDNSClient.h']]],
   ['ip_6',['ip',['../struct_tiny_d_n_s_host.html#a863c214d56d28a55467c000641e1be91',1,'TinyDNSHost']]],

@@ -73,7 +73,7 @@ $(function() {
 </div><!--header-->
 <div class="contents">
 <div class="textblock"><p><a class="anchor" id="md__r_e_a_d_m_e"></a> <a href="https://www.arduino.cc/reference/en/libraries/"><img src="https://img.shields.io/badge/Arduino-Library-blue.svg" alt="Arduino Library" style="pointer-events: none;" class="inline"/></a> <a href="CMakeLists.txt"><img src="https://img.shields.io/badge/Build-CMake-064F8C.svg?logo=cmake" alt="Build: CMake" style="pointer-events: none;" class="inline"/></a> [<img src="https://img.shields.io/badge/License-MIT-yellow.svg" alt="License: MIT" style="pointer-events: none;" class="inline"/>](LICENSE)</p>
-<p>TinyDNS is a header-only DNS library for Arduino. It sends DNS queries over any Arduino <code>Client</code>, so it works with plain DNS over TCP (port 53) and DNS over TLS (port 853).</p>
+<p>TinyDNS is a header-only C++ DNS library for Arduino. It sends DNS queries over any Arduino <code>UDP</code> or <code>Client</code> object, so it works with DNS over UDP (port 53), DNS over TCP (port 53) and DNS over TLS (port 853).</p>
 <p>It provides:</p>
 <ul>
 <li>**<a href="https://pschatzmann.github.io/TinyDNS/class_tiny_d_n_s_client.html"><code>TinyDNSClient</code></a>**: resolves A and AAAA records.</li>
@@ -82,28 +82,47 @@ $(function() {
 <li>**<code><a class="el" href="class_tiny_d_n_s_huffman_store.html" title="Exact-match lookup over a Huffman-coded domain store.">TinyDNSHuffmanStore</a></code>**: a read-only, Huffman-coded blocklist kept in flash (PROGMEM) and read in place. It holds about 250k domains in roughly 1.8 MB. Attach it to the server's blocklist with <code>attachStore()</code>.</li>
 <li>The server answers blocked names with a configurable sinkhole policy (<code>Sinkhole</code>, <code>NXDomain</code> or <code>Refused</code>).</li>
 </ul>
-<p>The server speaks DNS over TCP only. Clients that send UDP queries on port 53 will not reach it.</p>
 <h1><a class="anchor" id="autotoc_md1"></a>
+UDP and TCP</h1>
+<p>The transport follows from the object you pass in:</p>
+<div class="fragment"><div class="line">WiFiUDP net;     <span class="comment">// DNS over UDP; use WiFiClient for TCP</span></div>
+<div class="line"><a class="code hl_class" href="class_tiny_d_n_s_client.html">TinyDNSClient</a> dns(net, <a class="code hl_define" href="_tiny_d_n_s_client_8h.html#abec5c9a003531ce62aaa002d1c78e29e">DNS_GOOGLE_PRIMARY</a>);</div>
+<div class="ttc" id="a_tiny_d_n_s_client_8h_html_abec5c9a003531ce62aaa002d1c78e29e"><div class="ttname"><a href="_tiny_d_n_s_client_8h.html#abec5c9a003531ce62aaa002d1c78e29e">DNS_GOOGLE_PRIMARY</a></div><div class="ttdeci">#define DNS_GOOGLE_PRIMARY</div><div class="ttdef"><b>Definition</b> TinyDNSClient.h:51</div></div>
+<div class="ttc" id="aclass_tiny_d_n_s_client_html"><div class="ttname"><a href="class_tiny_d_n_s_client.html">TinyDNSClient</a></div><div class="ttdoc">Header-only DNS resolver that queries over a generic Arduino Client or UDP object.</div><div class="ttdef"><b>Definition</b> TinyDNSClient.h:93</div></div>
+</div><!-- fragment --><p>The server answers both. Most clients use UDP, so listen on it as well:</p>
+<div class="fragment"><div class="line">WiFiUDP udpListener;            <span class="comment">// setup(): udpListener.begin(53);</span></div>
+<div class="line">WiFiServer listener(53);        <span class="comment">// setup(): listener.begin();</span></div>
+<div class="line"> </div>
+<div class="line"><span class="keywordtype">void</span> loop() {</div>
+<div class="line">  dnsServer.handle(udpListener);  <span class="comment">// returns immediately if nothing is pending</span></div>
+<div class="line">  WiFiClient client = listener.available();</div>
+<div class="line">  <span class="keywordflow">if</span> (client) {</div>
+<div class="line">    dnsServer.handle(client);</div>
+<div class="line">    client.stop();</div>
+<div class="line">  }</div>
+<div class="line">}</div>
+</div><!-- fragment --><p>The upstream <code><a class="el" href="class_tiny_d_n_s_client.html" title="Header-only DNS resolver that queries over a generic Arduino Client or UDP object.">TinyDNSClient</a></code> needs its own <code>UDP</code> or <code>Client</code> object, separate from the listeners.</p>
+<h1><a class="anchor" id="autotoc_md2"></a>
 Ad blocking</h1>
 <p>To block ads and trackers, see the wiki page <a href="https://github.com/pschatzmann/TinyDNS/wiki/AdBlocking">Ad blocking</a>. It covers the RAM and flash blocklists, the generator, the sinkhole policies, and the <code>examples/AdBlocker</code> sketch.</p>
-<h1><a class="anchor" id="autotoc_md2"></a>
+<h1><a class="anchor" id="autotoc_md3"></a>
 Installation</h1>
-<h2><a class="anchor" id="autotoc_md3"></a>
+<h2><a class="anchor" id="autotoc_md4"></a>
 Arduino IDE</h2>
 <p>Download the library as a ZIP file and add it with <em>Sketch → Include Library → Add .ZIP Library…</em>, or clone it into your Arduino libraries folder:</p>
 <div class="fragment"><div class="line">cd ~/Documents/Arduino/libraries</div>
 <div class="line">git clone https://github.com/pschatzmann/TinyDNS.git</div>
-</div><!-- fragment --><h2><a class="anchor" id="autotoc_md4"></a>
+</div><!-- fragment --><h2><a class="anchor" id="autotoc_md5"></a>
 PlatformIO</h2>
 <div class="fragment"><div class="line">lib_deps = https://github.com/pschatzmann/TinyDNS.git</div>
-</div><!-- fragment --><h1><a class="anchor" id="autotoc_md5"></a>
+</div><!-- fragment --><h1><a class="anchor" id="autotoc_md6"></a>
 Documentation</h1>
 <ul>
 <li><a href="https://github.com/pschatzmann/TinyDNS/wiki">Wiki</a>: usage guides for the client, server, configuration (including PSRAM), and testing.</li>
 <li><a href="https://pschatzmann.github.io/TinyDNS/annotated.html">Doxygen API reference</a>.</li>
 <li><a href="examples/"><code>examples/</code></a>: <code>DNSClient</code>, <code>DNSServer</code> and <code>AdBlocker</code> sketches.</li>
 </ul>
-<h1><a class="anchor" id="autotoc_md6"></a>
+<h1><a class="anchor" id="autotoc_md7"></a>
 License</h1>
 <p>Released under the MIT License. See [LICENSE](LICENSE). </p>
 </div></div><!-- PageDoc -->

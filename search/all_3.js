@@ -11,5 +11,5 @@ var searchData=
   ['dns_5fquad9_5fprimary_8',['DNS_QUAD9_PRIMARY',['../_tiny_d_n_s_client_8h.html#a533c6924f230cfab3c0088e8335b9000',1,'TinyDNSClient.h']]],
   ['dnsresolver_9',['DNSResolver',['../_tiny_d_n_s_client_8h.html#a390629cc567e01d8dd3047172bf21d13',1,'TinyDNSClient.h']]],
   ['dnsresult_10',['DNSResult',['../_tiny_d_n_s_client_8h.html#a00fc95e780e20ac9c36242ef62133315',1,'TinyDNSClient.h']]],
-  ['documentation_11',['Documentation',['../index.html#autotoc_md5',1,'']]]
+  ['documentation_11',['Documentation',['../index.html#autotoc_md6',1,'']]]
 ];

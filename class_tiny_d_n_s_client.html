@@ -75,12 +75,13 @@ $(function() {
 <a href="#pro-static-methods">Static Protected Member Functions</a> &#124;
 <a href="#pro-attribs">Protected Attributes</a> &#124;
 <a href="#pro-static-attribs">Static Protected Attributes</a> &#124;
+<a href="#friends">Friends</a> &#124;
 <a href="class_tiny_d_n_s_client-members.html">List of all members</a>  </div>
   <div class="headertitle"><div class="title">TinyDNSClient Class Reference</div></div>
 </div><!--header-->
 <div class="contents">
 
-<p>Header-only DNS resolver that queries over a generic Arduino Client rather than UDP.  
+<p>Header-only DNS resolver that queries over a generic Arduino Client or UDP object.  
  <a href="class_tiny_d_n_s_client.html#details">More...</a></p>
 
 <p><code>#include &lt;<a class="el" href="_tiny_d_n_s_client_8h_source.html">TinyDNSClient.h</a>&gt;</code></p>
@@ -89,23 +90,25 @@ Collaboration diagram for TinyDNSClient:</div>
 <div class="dyncontent">
 <div class="center"><img src="class_tiny_d_n_s_client__coll__graph.png" border="0" usemap="#a_tiny_d_n_s_client_coll__map" alt="Collaboration graph"/></div>
 <map name="a_tiny_d_n_s_client_coll__map" id="a_tiny_d_n_s_client_coll__map">
-<area shape="rect" title="Header&#45;only DNS resolver that queries over a generic Arduino Client rather than UDP." alt="" coords="408,115,524,143"/>
+<area shape="rect" title="Header&#45;only DNS resolver that queries over a generic Arduino Client or UDP object." alt="" coords="450,115,565,143"/>
 <area shape="rect" title=" " alt="" coords="5,5,159,33"/>
-<area shape="poly" title=" " alt="" coords="102,42,129,68,161,89,207,101,272,111,411,124,406,125,271,116,206,107,159,93,126,72,101,47"/>
+<area shape="poly" title=" " alt="" coords="103,42,132,68,165,89,218,102,294,112,452,125,446,126,293,118,217,108,163,93,129,72,102,47"/>
 <area shape="rect" title=" " alt="" coords="183,5,253,33"/>
-<area shape="poly" title=" " alt="" coords="233,44,252,69,275,89,307,104,341,115,411,127,405,127,340,120,305,109,272,93,248,72,231,49"/>
-<area shape="rect" title=" " alt="" coords="277,5,362,33"/>
-<area shape="poly" title=" " alt="" coords="324,46,333,70,346,89,375,108,410,122,405,121,373,113,342,93,328,72,322,50"/>
-<area shape="rect" title=" " alt="" coords="386,5,460,33"/>
-<area shape="poly" title=" " alt="" coords="422,46,424,69,430,90,449,115,444,114,425,92,419,70,419,50"/>
-<area shape="rect" title=" " alt="" coords="485,5,559,33"/>
-<area shape="poly" title=" " alt="" coords="510,46,474,117,471,113,506,48"/>
-<area shape="rect" title=" " alt="" coords="584,5,650,33"/>
-<area shape="poly" title=" " alt="" coords="612,46,603,72,586,93,557,111,525,122,523,117,555,107,583,89,598,69,608,49"/>
-<area shape="rect" title=" " alt="" coords="674,5,764,33"/>
-<area shape="poly" title=" " alt="" coords="707,45,687,72,662,93,628,109,593,120,524,129,524,124,592,114,627,104,659,89,684,68,702,47"/>
-<area shape="rect" title=" " alt="" coords="795,5,844,33"/>
-<area shape="poly" title=" " alt="" coords="813,46,800,73,780,93,760,103,733,110,665,121,524,129,524,124,665,115,732,105,758,98,776,89,795,70,808,49"/>
+<area shape="poly" title=" " alt="" coords="236,43,258,68,284,89,325,106,368,117,452,128,447,128,367,122,323,111,282,93,254,72,234,48"/>
+<area shape="rect" title=" " alt="" coords="277,5,338,33"/>
+<area shape="poly" title=" " alt="" coords="326,43,348,68,374,89,411,106,452,119,447,119,409,111,371,93,344,72,324,48"/>
+<area shape="rect" title=" " alt="" coords="361,5,446,33"/>
+<area shape="poly" title=" " alt="" coords="410,46,420,69,433,89,449,102,469,115,463,114,446,107,429,93,415,72,408,50"/>
+<area shape="rect" title=" " alt="" coords="470,5,544,33"/>
+<area shape="poly" title=" " alt="" coords="509,47,509,117,505,113,505,50"/>
+<area shape="rect" title=" " alt="" coords="569,5,643,33"/>
+<area shape="poly" title=" " alt="" coords="596,46,583,71,565,93,534,117,532,112,561,89,578,68,591,48"/>
+<area shape="rect" title=" " alt="" coords="668,5,734,33"/>
+<area shape="poly" title=" " alt="" coords="697,47,688,72,672,93,647,109,620,120,566,130,565,124,619,114,645,104,668,89,683,70,693,50"/>
+<area shape="rect" title=" " alt="" coords="758,5,848,33"/>
+<area shape="poly" title=" " alt="" coords="791,45,773,72,747,93,714,105,668,114,566,126,565,121,667,109,713,100,745,89,769,69,787,48"/>
+<area shape="rect" title=" " alt="" coords="879,5,928,33"/>
+<area shape="poly" title=" " alt="" coords="897,46,884,73,864,93,840,104,808,112,729,123,642,129,565,130,565,125,642,123,728,118,807,107,838,99,860,89,880,70,892,49"/>
 </map>
 <center><span class="legend">[<a href="graph_legend.html">legend</a>]</span></center></div>
 <table class="memberdecls">
@@ -117,9 +120,15 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:a20444f29807d1c578d24be8a73ee49df" id="r_a20444f29807d1c578d24be8a73ee49df"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="class_tiny_d_n_s_client.html#a20444f29807d1c578d24be8a73ee49df">TinyDNSClient</a> (Client &amp;client, IPAddress server, uint16_t port=53)</td></tr>
 <tr class="memdesc:a20444f29807d1c578d24be8a73ee49df"><td class="mdescLeft">&#160;</td><td class="mdescRight">Construct and configure a resolver in one step.  <br /></td></tr>
 <tr class="separator:a20444f29807d1c578d24be8a73ee49df"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:aff9b96de5c40f87f255e2b84596b68be" id="r_aff9b96de5c40f87f255e2b84596b68be"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="class_tiny_d_n_s_client.html#aff9b96de5c40f87f255e2b84596b68be">TinyDNSClient</a> (UDP &amp;udp, IPAddress server, uint16_t port=53)</td></tr>
+<tr class="memdesc:aff9b96de5c40f87f255e2b84596b68be"><td class="mdescLeft">&#160;</td><td class="mdescRight">Construct and configure a resolver that uses DNS over UDP.  <br /></td></tr>
+<tr class="separator:aff9b96de5c40f87f255e2b84596b68be"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a9adcbb13b10463f724b7ee8b52f92a5d" id="r_a9adcbb13b10463f724b7ee8b52f92a5d"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="class_tiny_d_n_s_client.html#a9adcbb13b10463f724b7ee8b52f92a5d">begin</a> (Client &amp;client, IPAddress server, uint16_t port=53)</td></tr>
 <tr class="memdesc:a9adcbb13b10463f724b7ee8b52f92a5d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Bind the resolver to a Client and DNS server.  <br /></td></tr>
 <tr class="separator:a9adcbb13b10463f724b7ee8b52f92a5d"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ac680ddb65c51e075fba332f62dc8f23f" id="r_ac680ddb65c51e075fba332f62dc8f23f"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="class_tiny_d_n_s_client.html#ac680ddb65c51e075fba332f62dc8f23f">begin</a> (UDP &amp;udp, IPAddress server, uint16_t port=53)</td></tr>
+<tr class="memdesc:ac680ddb65c51e075fba332f62dc8f23f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Bind the resolver to a UDP object and DNS server.  <br /></td></tr>
+<tr class="separator:ac680ddb65c51e075fba332f62dc8f23f"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a136c501b466f2017a7ce93380f23bc19" id="r_a136c501b466f2017a7ce93380f23bc19"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="class_tiny_d_n_s_client.html#a136c501b466f2017a7ce93380f23bc19">isCaptive</a> () const</td></tr>
 <tr class="memdesc:a136c501b466f2017a7ce93380f23bc19"><td class="mdescLeft">&#160;</td><td class="mdescRight">Whether captive mode is currently active.  <br /></td></tr>
 <tr class="separator:a136c501b466f2017a7ce93380f23bc19"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -150,6 +159,9 @@ Protected Member Functions</h2></td></tr>
 <tr class="memitem:a0c3345d14915d566d23c752a2e8f657c" id="r_a0c3345d14915d566d23c752a2e8f657c"><td class="memItemLeft" align="right" valign="top">size_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="class_tiny_d_n_s_client.html#a0c3345d14915d566d23c752a2e8f657c">buildQuery</a> (uint8_t *buf, size_t bufSize, uint16_t id, const char *hostname, uint16_t qtype)</td></tr>
 <tr class="memdesc:a0c3345d14915d566d23c752a2e8f657c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Encode a single-question DNS query message (no TCP length prefix).  <br /></td></tr>
 <tr class="separator:a0c3345d14915d566d23c752a2e8f657c"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a2527983cd6b6769f0b0fef99df0df987" id="r_a2527983cd6b6769f0b0fef99df0df987"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="class_tiny_d_n_s_client.html#a2527983cd6b6769f0b0fef99df0df987">exchangeUdp</a> (uint16_t id, const char *hostname, uint16_t qtype, uint8_t *rdataOut, size_t rdataLen)</td></tr>
+<tr class="memdesc:a2527983cd6b6769f0b0fef99df0df987"><td class="mdescLeft">&#160;</td><td class="mdescRight">Send the query, resending it while unanswered, and parse the first datagram that belongs to it. Others are ignored.  <br /></td></tr>
+<tr class="separator:a2527983cd6b6769f0b0fef99df0df987"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a7708de61a106f3b883d891ef4dc5f079" id="r_a7708de61a106f3b883d891ef4dc5f079"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="class_tiny_d_n_s_client.html#a7708de61a106f3b883d891ef4dc5f079">fail</a> (<a class="el" href="_tiny_d_n_s_client_8h.html#a00fc95e780e20ac9c36242ef62133315">DNSResult</a> r)</td></tr>
 <tr class="memdesc:a7708de61a106f3b883d891ef4dc5f079"><td class="mdescLeft">&#160;</td><td class="mdescRight">Record a failure outcome.  <br /></td></tr>
 <tr class="separator:a7708de61a106f3b883d891ef4dc5f079"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -165,9 +177,15 @@ Protected Member Functions</h2></td></tr>
 <tr class="memitem:aaa4465b1ffc5a97b0aca29f8d32c933e" id="r_aaa4465b1ffc5a97b0aca29f8d32c933e"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="class_tiny_d_n_s_client.html#aaa4465b1ffc5a97b0aca29f8d32c933e">resolveType</a> (const char *hostname, uint16_t qtype, uint8_t *rdataOut, size_t rdataLen)</td></tr>
 <tr class="memdesc:aaa4465b1ffc5a97b0aca29f8d32c933e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Run one full query/response cycle for a given record type.  <br /></td></tr>
 <tr class="separator:aaa4465b1ffc5a97b0aca29f8d32c933e"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a1069df1e804c4eca0c9f05f6c9d39f92" id="r_a1069df1e804c4eca0c9f05f6c9d39f92"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="class_tiny_d_n_s_client.html#a1069df1e804c4eca0c9f05f6c9d39f92">resolveUdp</a> (const char *hostname, uint16_t qtype, uint8_t *rdataOut, size_t rdataLen)</td></tr>
+<tr class="memdesc:a1069df1e804c4eca0c9f05f6c9d39f92"><td class="mdescLeft">&#160;</td><td class="mdescRight">Run one query/response cycle over UDP. Parameters and result as for <a class="el" href="class_tiny_d_n_s_client.html#aaa4465b1ffc5a97b0aca29f8d32c933e" title="Run one full query/response cycle for a given record type.">resolveType()</a>.  <br /></td></tr>
+<tr class="separator:a1069df1e804c4eca0c9f05f6c9d39f92"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="pro-static-methods" name="pro-static-methods"></a>
 Static Protected Member Functions</h2></td></tr>
+<tr class="memitem:af0a2563a4547c93b67dc809fe0b52f9f" id="r_af0a2563a4547c93b67dc809fe0b52f9f"><td class="memItemLeft" align="right" valign="top">static size_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="class_tiny_d_n_s_client.html#af0a2563a4547c93b67dc809fe0b52f9f">readDatagram</a> (UDP &amp;udp, uint8_t *buf, size_t cap)</td></tr>
+<tr class="memdesc:af0a2563a4547c93b67dc809fe0b52f9f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Read the next pending datagram, without blocking.  <br /></td></tr>
+<tr class="separator:af0a2563a4547c93b67dc809fe0b52f9f"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a6dbdea073fb151581bad5426ef6a462b" id="r_a6dbdea073fb151581bad5426ef6a462b"><td class="memItemLeft" align="right" valign="top">static size_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="class_tiny_d_n_s_client.html#a6dbdea073fb151581bad5426ef6a462b">skipName</a> (const uint8_t *buf, size_t len, size_t pos)</td></tr>
 <tr class="memdesc:a6dbdea073fb151581bad5426ef6a462b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Advance past one encoded DNS name (label sequence or compression pointer), without decoding it.  <br /></td></tr>
 <tr class="separator:a6dbdea073fb151581bad5426ef6a462b"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -204,6 +222,9 @@ Protected Attributes</h2></td></tr>
 <tr class="memitem:a84aa6aa481cf37951888b94c43c41c80" id="r_a84aa6aa481cf37951888b94c43c41c80"><td class="memItemLeft" align="right" valign="top">uint32_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="class_tiny_d_n_s_client.html#a84aa6aa481cf37951888b94c43c41c80">timeoutMs_</a> = 5000</td></tr>
 <tr class="memdesc:a84aa6aa481cf37951888b94c43c41c80"><td class="mdescLeft">&#160;</td><td class="mdescRight">Per-query timeout.  <br /></td></tr>
 <tr class="separator:a84aa6aa481cf37951888b94c43c41c80"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:aea3daf7aa5a1c787ff9bb2a74f4726a7" id="r_aea3daf7aa5a1c787ff9bb2a74f4726a7"><td class="memItemLeft" align="right" valign="top">UDP *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="class_tiny_d_n_s_client.html#aea3daf7aa5a1c787ff9bb2a74f4726a7">udp_</a> = nullptr</td></tr>
+<tr class="memdesc:aea3daf7aa5a1c787ff9bb2a74f4726a7"><td class="mdescLeft">&#160;</td><td class="mdescRight">UDP used instead of client_, if set.  <br /></td></tr>
+<tr class="separator:aea3daf7aa5a1c787ff9bb2a74f4726a7"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="pro-static-attribs" name="pro-static-attribs"></a>
 Static Protected Attributes</h2></td></tr>
@@ -213,13 +234,19 @@ Static Protected Attributes</h2></td></tr>
 <tr class="memitem:a36aa568d215c5157ce184fc36a8764c4" id="r_a36aa568d215c5157ce184fc36a8764c4"><td class="memItemLeft" align="right" valign="top">static const uint16_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="class_tiny_d_n_s_client.html#a36aa568d215c5157ce184fc36a8764c4">kTypeAAAA</a> = 28</td></tr>
 <tr class="memdesc:a36aa568d215c5157ce184fc36a8764c4"><td class="mdescLeft">&#160;</td><td class="mdescRight">DNS QTYPE/RTYPE for AAAA records.  <br /></td></tr>
 <tr class="separator:a36aa568d215c5157ce184fc36a8764c4"><td class="memSeparator" colspan="2">&#160;</td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="friends" name="friends"></a>
+Friends</h2></td></tr>
+<tr class="memitem:a00a68df230582dad6a0695e85b2c2f5a" id="r_a00a68df230582dad6a0695e85b2c2f5a"><td class="memItemLeft" align="right" valign="top">class&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="class_tiny_d_n_s_client.html#a00a68df230582dad6a0695e85b2c2f5a">TinyDNSServer</a></td></tr>
+<tr class="separator:a00a68df230582dad6a0695e85b2c2f5a"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
-<div class="textblock"><p>Header-only DNS resolver that queries over a generic Arduino Client rather than UDP. </p>
-<p><a class="el" href="class_tiny_d_n_s_client.html" title="Header-only DNS resolver that queries over a generic Arduino Client rather than UDP.">TinyDNSClient</a> speaks DNS-over-TCP framing (RFC 1035 section 4.2.2) on top of whatever Client implementation is supplied, so it works with WiFiClient/EthernetClient (plain DNS-over-TCP, port 53) as well as WiFiClientSecure (DNS-over-TLS, port 853). Each call to <a class="el" href="class_tiny_d_n_s_client.html#a2d6fee4daf3fb8af66e65a8631ad17bc" title="Resolve a hostname to an IPv4 (A) address.">resolve()</a> / <a class="el" href="class_tiny_d_n_s_client.html#a8b962e58bc74dd4eb156bb1b384a86c6" title="Resolve a hostname to an IPv6 (AAAA) address.">resolveV6()</a> connects, sends one query, reads the response, and disconnects again, so the Client can be reused for other purposes between calls. </p>
+<div class="textblock"><p>Header-only DNS resolver that queries over a generic Arduino Client or UDP object. </p>
+<p><a class="el" href="class_tiny_d_n_s_client.html" title="Header-only DNS resolver that queries over a generic Arduino Client or UDP object.">TinyDNSClient</a> speaks DNS-over-TCP framing (RFC 1035 section 4.2.2) on top of whatever Client implementation is supplied, so it works with WiFiClient/EthernetClient (plain DNS-over-TCP, port 53) as well as WiFiClientSecure (DNS-over-TLS, port 853). Each call to <a class="el" href="class_tiny_d_n_s_client.html#a2d6fee4daf3fb8af66e65a8631ad17bc" title="Resolve a hostname to an IPv4 (A) address.">resolve()</a> / <a class="el" href="class_tiny_d_n_s_client.html#a8b962e58bc74dd4eb156bb1b384a86c6" title="Resolve a hostname to an IPv6 (AAAA) address.">resolveV6()</a> connects, sends one query, reads the response, and disconnects again, so the Client can be reused for other purposes between calls.</p>
+<p>When bound to a UDP object it sends plain datagrams instead, resending lost queries every TINY_DNS_UDP_RETRY_MS. The UDP object is opened on a random local port for each query and stopped afterwards, so it must not be shared with a listener such as the one passed to <a class="el" href="class_tiny_d_n_s_server.html#ae61777717caac7ba8be4201baef953da" title="Read one DNS query from client and send the response.">TinyDNSServer::handle()</a>. Ports and transaction IDs come from random(); on boards where that is not hardware backed, call randomSeed() first to make replies hard to spoof. </p>
 </div><h2 class="groupheader">Constructor &amp; Destructor Documentation</h2>
 <a id="af058732fe058ff498554a74c784b562a" name="af058732fe058ff498554a74c784b562a"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#af058732fe058ff498554a74c784b562a">&#9670;&#160;</a></span>TinyDNSClient() <span class="overload">[1/2]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#af058732fe058ff498554a74c784b562a">&#9670;&#160;</a></span>TinyDNSClient() <span class="overload">[1/3]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -246,7 +273,7 @@ Static Protected Attributes</h2></td></tr>
 </div>
 </div>
 <a id="a20444f29807d1c578d24be8a73ee49df" name="a20444f29807d1c578d24be8a73ee49df"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a20444f29807d1c578d24be8a73ee49df">&#9670;&#160;</a></span>TinyDNSClient() <span class="overload">[2/2]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a20444f29807d1c578d24be8a73ee49df">&#9670;&#160;</a></span>TinyDNSClient() <span class="overload">[2/3]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -297,9 +324,61 @@ Static Protected Attributes</h2></td></tr>
 
 </div>
 </div>
+<a id="aff9b96de5c40f87f255e2b84596b68be" name="aff9b96de5c40f87f255e2b84596b68be"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aff9b96de5c40f87f255e2b84596b68be">&#9670;&#160;</a></span>TinyDNSClient() <span class="overload">[3/3]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="class_tiny_d_n_s_client.html">TinyDNSClient</a> </td>
+          <td>(</td>
+          <td class="paramtype">UDP &amp;&#160;</td>
+          <td class="paramname"><em>udp</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">IPAddress&#160;</td>
+          <td class="paramname"><em>server</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">uint16_t&#160;</td>
+          <td class="paramname"><em>port</em> = <code>53</code>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Construct and configure a resolver that uses DNS over UDP. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">udp</td><td>UDP object used to talk to the DNS server (e.g. WiFiUDP, EthernetUDP). Must outlive this resolver. </td></tr>
+    <tr><td class="paramname">server</td><td>IP address of the DNS server. </td></tr>
+    <tr><td class="paramname">port</td><td>UDP port of the DNS server. </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
 <h2 class="groupheader">Member Function Documentation</h2>
 <a id="a9adcbb13b10463f724b7ee8b52f92a5d" name="a9adcbb13b10463f724b7ee8b52f92a5d"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a9adcbb13b10463f724b7ee8b52f92a5d">&#9670;&#160;</a></span>begin()</h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a9adcbb13b10463f724b7ee8b52f92a5d">&#9670;&#160;</a></span>begin() <span class="overload">[1/2]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -344,6 +423,58 @@ Static Protected Attributes</h2></td></tr>
     <tr><td class="paramname">client</td><td>Stream Client used to talk to the DNS server. Must outlive this resolver. </td></tr>
     <tr><td class="paramname">server</td><td>IP address of the DNS server. </td></tr>
     <tr><td class="paramname">port</td><td>TCP port of the DNS server (53 for plain DNS, 853 for DNS-over-TLS). </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="ac680ddb65c51e075fba332f62dc8f23f" name="ac680ddb65c51e075fba332f62dc8f23f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ac680ddb65c51e075fba332f62dc8f23f">&#9670;&#160;</a></span>begin() <span class="overload">[2/2]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void begin </td>
+          <td>(</td>
+          <td class="paramtype">UDP &amp;&#160;</td>
+          <td class="paramname"><em>udp</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">IPAddress&#160;</td>
+          <td class="paramname"><em>server</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">uint16_t&#160;</td>
+          <td class="paramname"><em>port</em> = <code>53</code>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Bind the resolver to a UDP object and DNS server. </p>
+<p>Do not call udp.begin() yourself: the resolver opens and stops the UDP object for each query. </p><dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">udp</td><td>UDP object used to talk to the DNS server. Must outlive this resolver. </td></tr>
+    <tr><td class="paramname">server</td><td>IP address of the DNS server. </td></tr>
+    <tr><td class="paramname">port</td><td>UDP port of the DNS server. </td></tr>
   </table>
   </dd>
 </dl>
@@ -414,6 +545,62 @@ Static Protected Attributes</h2></td></tr>
   </dd>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>Number of bytes written, or 0 if <code>buf</code> was too small or <code>hostname</code> contained an invalid label. </dd></dl>
+
+</div>
+</div>
+<a id="a2527983cd6b6769f0b0fef99df0df987" name="a2527983cd6b6769f0b0fef99df0df987"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a2527983cd6b6769f0b0fef99df0df987">&#9670;&#160;</a></span>exchangeUdp()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool exchangeUdp </td>
+          <td>(</td>
+          <td class="paramtype">uint16_t&#160;</td>
+          <td class="paramname"><em>id</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const char *&#160;</td>
+          <td class="paramname"><em>hostname</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">uint16_t&#160;</td>
+          <td class="paramname"><em>qtype</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">uint8_t *&#160;</td>
+          <td class="paramname"><em>rdataOut</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">size_t&#160;</td>
+          <td class="paramname"><em>rdataLen</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span><span class="mlabel">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Send the query, resending it while unanswered, and parse the first datagram that belongs to it. Others are ignored. </p>
 
 </div>
 </div>
@@ -669,6 +856,51 @@ Static Protected Attributes</h2></td></tr>
 
 </div>
 </div>
+<a id="af0a2563a4547c93b67dc809fe0b52f9f" name="af0a2563a4547c93b67dc809fe0b52f9f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#af0a2563a4547c93b67dc809fe0b52f9f">&#9670;&#160;</a></span>readDatagram()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">static size_t readDatagram </td>
+          <td>(</td>
+          <td class="paramtype">UDP &amp;&#160;</td>
+          <td class="paramname"><em>udp</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">uint8_t *&#160;</td>
+          <td class="paramname"><em>buf</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">size_t&#160;</td>
+          <td class="paramname"><em>cap</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span><span class="mlabel">static</span><span class="mlabel">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Read the next pending datagram, without blocking. </p>
+<p>A datagram that does not fit is consumed and dropped: some cores do not deliver the next one while unread data remains. </p><dl class="section return"><dt>Returns</dt><dd>Length of the datagram, or 0 if there was none or it was dropped. </dd></dl>
+
+</div>
+</div>
 <a id="a7671545c214971c321b7d838ba9dd9b1" name="a7671545c214971c321b7d838ba9dd9b1"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a7671545c214971c321b7d838ba9dd9b1">&#9670;&#160;</a></span>readExact()</h2>
 
@@ -863,6 +1095,56 @@ Static Protected Attributes</h2></td></tr>
 
 </div>
 </div>
+<a id="a1069df1e804c4eca0c9f05f6c9d39f92" name="a1069df1e804c4eca0c9f05f6c9d39f92"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a1069df1e804c4eca0c9f05f6c9d39f92">&#9670;&#160;</a></span>resolveUdp()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool resolveUdp </td>
+          <td>(</td>
+          <td class="paramtype">const char *&#160;</td>
+          <td class="paramname"><em>hostname</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">uint16_t&#160;</td>
+          <td class="paramname"><em>qtype</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">uint8_t *&#160;</td>
+          <td class="paramname"><em>rdataOut</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">size_t&#160;</td>
+          <td class="paramname"><em>rdataLen</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span><span class="mlabel">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Run one query/response cycle over UDP. Parameters and result as for <a class="el" href="class_tiny_d_n_s_client.html#aaa4465b1ffc5a97b0aca29f8d32c933e" title="Run one full query/response cycle for a given record type.">resolveType()</a>. </p>
+
+</div>
+</div>
 <a id="a8b962e58bc74dd4eb156bb1b384a86c6" name="a8b962e58bc74dd4eb156bb1b384a86c6"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a8b962e58bc74dd4eb156bb1b384a86c6">&#9670;&#160;</a></span>resolveV6()</h2>
 
@@ -1038,6 +1320,29 @@ Static Protected Attributes</h2></td></tr>
   </dd>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>Offset of the first byte following the name. </dd></dl>
+
+</div>
+</div>
+<h2 class="groupheader">Friends And Related Symbol Documentation</h2>
+<a id="a00a68df230582dad6a0695e85b2c2f5a" name="a00a68df230582dad6a0695e85b2c2f5a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a00a68df230582dad6a0695e85b2c2f5a">&#9670;&#160;</a></span>TinyDNSServer</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">friend class <a class="el" href="class_tiny_d_n_s_server.html">TinyDNSServer</a></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">friend</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
 
 </div>
 </div>
@@ -1327,6 +1632,30 @@ Static Protected Attributes</h2></td></tr>
 </div><div class="memdoc">
 
 <p>Per-query timeout. </p>
+
+</div>
+</div>
+<a id="aea3daf7aa5a1c787ff9bb2a74f4726a7" name="aea3daf7aa5a1c787ff9bb2a74f4726a7"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aea3daf7aa5a1c787ff9bb2a74f4726a7">&#9670;&#160;</a></span>udp_</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">UDP* udp_ = nullptr</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>UDP used instead of client_, if set. </p>
 
 </div>
 </div>
