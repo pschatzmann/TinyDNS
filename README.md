@@ -17,6 +17,8 @@ It provides:
 - **`TinyDNSHuffmanStore`**: a read-only, Huffman-coded blocklist kept in
   flash (PROGMEM) and read in place. It holds about 250k domains in roughly
   1.8 MB. Attach it to the server's blocklist with `attachStore()`.
+- An optional [query callback](https://github.com/pschatzmann/TinyDNS/wiki/TinyDNSServer#query-callback)
+  to log, answer or block queries from your own code.
 - The server answers blocked names with a configurable sinkhole policy
   (`Sinkhole`, `NXDomain` or `Refused`).
 

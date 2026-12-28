@@ -10,8 +10,8 @@
  * - TinyDNSHuffmanStore (TinyDNSHuffmanStore.h): read-only Huffman-coded
  *                    blocklist in PROGMEM (see tools/gen_huffman_blocklist.py)
  * - TinyDNSServer    (TinyDNSServer.h): caching DNS server (UDP, TCP) with
- *                    optional static host table (TinyDNSHost) and
- *                    blocklist sinkhole policy
+ *                    optional query callback, static host table
+ *                    (TinyDNSHost) and blocklist sinkhole policy
  *
  * @author Phil Schatzmann
  */

@@ -54,6 +54,68 @@ struct TinyDNSHost {
 };
 
 /**
+ * @brief What TinyDNSServer does after the query callback returns.
+ */
+enum class TinyDNSQueryAction : uint8_t {
+  /// Not handled: go on with blocklist, host table, cache and upstream.
+  Continue = 0,
+  /// Reply with the address set on the query. If none was set for the
+  /// requested type, reply NOERROR with no answer (NODATA).
+  Answer,
+  /// Treat the name as blocked, using the server's block policy.
+  Block,
+  /// Reply that the name does not exist.
+  NXDomain,
+};
+
+/**
+ * @brief A query as passed to the callback set with
+ * TinyDNSServer::setCallback(). Valid only during the call.
+ */
+class TinyDNSQuery {
+ public:
+  TinyDNSQuery(const char *name, uint16_t qtype) : name_(name), qtype_(qtype) {}
+
+  /** @brief Requested hostname, in the upper/lower case the client sent. */
+  const char *name() const { return name_; }
+  /** @brief DNS QTYPE, e.g. 1 = A, 28 = AAAA, 65 = HTTPS. */
+  uint16_t type() const { return qtype_; }
+  bool isA() const { return qtype_ == 1; }
+  bool isAAAA() const { return qtype_ == 28; }
+
+  /** @brief Set the IPv4 address used to answer A queries. */
+  void setAddress(IPAddress ip) {
+    for (int k = 0; k < 4; k++) v4_[k] = ip[k];
+    hasV4_ = true;
+  }
+  /** @brief Set the IPv6 address (16 bytes, copied) for AAAA queries. */
+  void setAddressV6(const uint8_t ip[16]) {
+    memcpy(v6_, ip, sizeof(v6_));
+    hasV6_ = true;
+  }
+  /** @brief TTL of the answer, in seconds. Default 60. */
+  void setTtl(uint32_t seconds) { ttl_ = seconds; }
+
+ protected:
+  friend class TinyDNSServer;
+  const char *name_;
+  uint16_t qtype_;
+  uint32_t ttl_ = 60;
+  bool hasV4_ = false;
+  bool hasV6_ = false;
+  uint8_t v4_[4];
+  uint8_t v6_[16];
+};
+
+/**
+ * @brief Query callback, see TinyDNSServer::setCallback().
+ * @param query The query; set an address on it before returning Answer.
+ * @param context The pointer passed to setCallback().
+ */
+using TinyDNSQueryCallback = TinyDNSQueryAction (*)(TinyDNSQuery &query,
+                                                    void *context);
+
+/**
  * @brief Caching DNS server that answers queries from an LRU cache and
  * forwards misses to an upstream TinyDNSClient.
  *
@@ -64,9 +126,11 @@ struct TinyDNSHost {
  * The upstream client must use a different Client or UDP object than the
  * incoming side, and must outlive this server.
  *
- * An optional static host table (see the constructors) is checked
- * first; its entries are answered without touching the cache or the
- * upstream server. The host table array must outlive this server.
+ * Queries pass through these steps until one answers: the optional callback
+ * (setCallback()), the blocklist, the static host table, the cache, upstream.
+ *
+ * Entries of the optional host table (see the constructors) are answered
+ * without touching the cache or the upstream server. The host table array must outlive this server.
  */
 class TinyDNSServer {
  public:
@@ -105,6 +169,21 @@ class TinyDNSServer {
   void setHosts(const TinyDNSHost *hosts, size_t count) {
     hosts_ = hosts;
     hostCount_ = count;
+  }
+
+  /**
+   * @brief Set an optional callback that sees every valid query first, before
+   * the blocklist, host table, cache and upstream.
+   *
+   * It is called for all query types, and its answers are not cached. Keep it
+   * short: the server handles one query at a time. It must not call handle().
+   * @param callback Function to call, or nullptr to remove it. A lambda
+   * without captures also works.
+   * @param context Passed unchanged to the callback.
+   */
+  void setCallback(TinyDNSQueryCallback callback, void *context = nullptr) {
+    callback_ = callback;
+    callbackContext_ = context;
   }
 
   /**
@@ -233,6 +312,8 @@ class TinyDNSServer {
   uint32_t sinkholeTtl_ = TINY_DNS_BLOCK_TTL;
   const TinyDNSHost *hosts_ = nullptr;
   size_t hostCount_ = 0;
+  TinyDNSQueryCallback callback_ = nullptr;
+  void *callbackContext_ = nullptr;
   uint32_t timeoutMs_ = TINY_DNS_DEFAULT_TIMEOUT_MS;
   uint32_t maxTtl_ = TINY_DNS_MAX_TTL;
   uint32_t hits_ = 0;
@@ -263,7 +344,30 @@ class TinyDNSServer {
     }
     size_t questionLen = qEnd - 12;
 
-    // Blocklist first, for every QTYPE, so HTTPS/SVCB records of a blocked
+    if (callback_) {
+      TinyDNSQuery query(name, qtype);
+      switch (callback_(query, callbackContext_)) {
+        case TinyDNSQueryAction::Answer:
+          if (query.isA() && query.hasV4_) {
+            return buildReply(id, RCODE_OK, questionLen, qtype, query.v4_, 4,
+                              query.ttl_);
+          }
+          if (query.isAAAA() && query.hasV6_) {
+            return buildReply(id, RCODE_OK, questionLen, qtype, query.v6_, 16,
+                              query.ttl_);
+          }
+          return buildReply(id, RCODE_OK, questionLen, qtype, nullptr, 0, 0);
+        case TinyDNSQueryAction::Block:
+          blocked_++;
+          return buildBlocked(id, questionLen, qtype);
+        case TinyDNSQueryAction::NXDomain:
+          return buildReply(id, RCODE_NXDOMAIN, questionLen, qtype, nullptr, 0, 0);
+        case TinyDNSQueryAction::Continue:
+          break;
+      }
+    }
+
+    // Blocklist before all other sources, for every QTYPE, so HTTPS/SVCB records of a blocked
     // name cannot bypass the sinkhole. Allowlisted names fall through.
     if (blocklist_.check(name) == TinyDNSBlockAction::Block) {
       blocked_++;

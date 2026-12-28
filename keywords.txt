@@ -10,6 +10,9 @@ TinyDNSClient	KEYWORD1
 DNSResult	KEYWORD1
 TinyDNSServer	KEYWORD1
 TinyDNSHost	KEYWORD1
+TinyDNSQuery	KEYWORD1
+TinyDNSQueryAction	KEYWORD1
+TinyDNSQueryCallback	KEYWORD1
 TinyDNSLRUCache	KEYWORD1
 
 #######################################
@@ -24,6 +27,10 @@ setMaxTtl	KEYWORD2
 lastResult	KEYWORD2
 lastTtl	KEYWORD2
 handle	KEYWORD2
+setCallback	KEYWORD2
+setAddress	KEYWORD2
+setAddressV6	KEYWORD2
+setTtl	KEYWORD2
 clearCache	KEYWORD2
 cacheSize	KEYWORD2
 cacheCapacity	KEYWORD2

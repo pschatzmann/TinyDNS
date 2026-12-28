@@ -982,6 +982,75 @@ TEST(udp_server_ignores_garbage) {
 }
 
 // ---------------------------------------------------------------------------
+// Query callback
+// ---------------------------------------------------------------------------
+
+static TinyDNSQueryAction testCallback(TinyDNSQuery &q, void *context) {
+  ++*static_cast<int *>(context);
+  std::string name = q.name();
+  if (name == "dyn.test") {
+    q.setAddress(IPAddress(10, 0, 0, 7));
+    q.setTtl(5);
+    return TinyDNSQueryAction::Answer;
+  }
+  if (name == "six.test") {
+    uint8_t v6[16] = {0x20, 0x01};
+    v6[15] = 9;
+    q.setAddressV6(v6);
+    return TinyDNSQueryAction::Answer;
+  }
+  if (name == "bad.test") return TinyDNSQueryAction::Block;
+  if (name == "gone.test") return TinyDNSQueryAction::NXDomain;
+  return TinyDNSQueryAction::Continue;
+}
+
+TEST(server_callback_controls_processing) {
+  TinyDNSHost hosts[] = {{"dyn.test", IPAddress(1, 1, 1, 1)},
+                         {"static.test", IPAddress(2, 2, 2, 2)}};
+  FakeClient upstreamNet;
+  TinyDNSClient upstream(upstreamNet, kDns);
+  TinyDNSServer server(upstream, hosts);
+  server.blocklist().blockDomain("dyn.test");
+  int calls = 0;
+  server.setCallback(testCallback, &calls);
+
+  auto ask = [&](const char *name, uint16_t qtype) {
+    FakeClient peer;
+    peer.in = makeQueryFramed(5, name, qtype);
+    CHECK(server.handle(peer));
+    return peer.out;
+  };
+
+  // Answer overrides blocklist and host table
+  CHECK(ask("dyn.test", 1) == makeResponse(5, "dyn.test", 1, {10, 0, 0, 7}, 5));
+  // No address for the requested type: NODATA
+  CHECK(ask("dyn.test", 28) == makeResponse(5, "dyn.test", 28, {}, 0));
+  CHECK(ask("dyn.test", 65) == makeResponse(5, "dyn.test", 65, {}, 0));
+  std::vector<uint8_t> v6(16, 0);
+  v6[0] = 0x20;
+  v6[1] = 0x01;
+  v6[15] = 9;
+  CHECK(ask("six.test", 28) == makeResponse(5, "six.test", 28, v6, 60));
+
+  CHECK(server.blockedCount() == 0);
+  CHECK(ask("bad.test", 1) == makeResponse(5, "bad.test", 1, {0, 0, 0, 0}, 60));
+  CHECK(server.blockedCount() == 1);
+  CHECK(replyRcode(ask("gone.test", 1)) == 3);
+
+  // Continue falls through to the host table
+  std::vector<uint8_t> o = ask("static.test", 1);
+  CHECK(replyAnswers(o) == 1 && o.back() == 2);
+  CHECK(calls == 7);
+  CHECK(upstreamNet.connects == 0);
+
+  // Removing the callback restores normal processing (dyn.test is blocked)
+  server.setCallback(nullptr);
+  ask("dyn.test", 1);
+  CHECK(calls == 7);
+  CHECK(server.blockedCount() == 2);
+}
+
+// ---------------------------------------------------------------------------
 // Runner
 // ---------------------------------------------------------------------------
 
